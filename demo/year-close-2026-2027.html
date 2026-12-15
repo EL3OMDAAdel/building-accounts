@@ -21,7 +21,7 @@ const charges=[],payments=[],expenses=[];
 const fee=(a,m)=>m<'2026-07'?(a.floor===1?200:250):(a.floor===1?250:300);
 for(let month=1;month<=12;month++){const m='2026-'+String(month).padStart(2,'0');for(const a of apartments)charges.push({apt:a.id,month:m,amount:fee(a,m)});}
 function pay(apt,amount,date){let left=amount;for(const c of charges.filter(c=>c.apt===apt).sort((a,b)=>a.month.localeCompare(b.month))){const used=payments.filter(p=>p.apt===apt&&p.month===c.month&&p.date<=date).reduce((s,p)=>s+p.amount,0);const rem=Math.max(0,c.amount-used);const take=Math.min(left,rem);if(take){payments.push({apt,month:c.month,amount:take,date});left-=take;}if(left<=0)break;}if(left>0)payments.push({apt,month:date.slice(0,7),amount:left,date,advance:true});}
-pay('1-1',1200,'2026-04-15');pay('1-1',500,'2026-10-10');pay('2-1',3000,'2026-08-02');pay('4-2',2500,'2026-12-20');pay('7-3',3300,'2026-12-29');
+pay('1-1',1200,'2026-04-15');pay('1-1',500,'2026-10-10');pay('2-1',3000,'2026-08-02');pay('4-2',3000,'2026-12-20');pay('7-3',3300,'2026-12-29');
 expenses.push({date:'2026-02-05',amount:650,note:'لمبة سلم'} ,{date:'2026-06-10',amount:1200,note:'صيانة موتور'} ,{date:'2026-11-18',amount:850,note:'نظافة'});
 const carryStart=2500,extraAdd=300,extraDeduct=100;
 const fmt=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م';
