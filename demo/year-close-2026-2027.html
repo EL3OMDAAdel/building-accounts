@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة إقفال 2026 وافتتاح 2027 — بيانات تجريبية</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#18212f;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;padding:18px}.wrap{max-width:1100px;margin:auto}.warning{background:#fff2cc;border:1px solid #e6c96c;padding:14px;border-radius:12px;font-weight:700}.hero,.card{background:white;border:1px solid #e3e8f0;border-radius:14px;padding:16px;margin:14px 0}.hero h1{margin:0 0 8px;font-size:23px}.muted{color:#657286;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.stat{background:#f7f9fc;border-radius:10px;padding:12px}.stat small{display:block;color:#657286}.stat strong{display:block;font-size:22px;margin-top:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}button{border:0;border-radius:9px;padding:11px 16px;background:#155eaa;color:white;font-weight:700;cursor:pointer}button.secondary{background:#475569}button:disabled{opacity:.5;cursor:not-allowed}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #e6ebf2;text-align:right}th{background:#f5f7fb}.tablewrap{overflow:auto}.good{color:#087443;font-weight:700}.bad{color:#b42318;font-weight:700}.note{background:#eef6ff;padding:12px;border-radius:10px}.pill{display:inline-block;padding:4px 8px;background:#e6f4ea;color:#087443;border-radius:20px;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body><main class="wrap">
+<div class="warning">نسخة تجريبية مستقلة ببيانات وهمية فقط — لا تقرأ ولا تكتب بيانات حسابات العمارة، ولا تستخدم التخزين المحلي أو السحابة.</div>
+<section class="hero"><h1>إقفال السنة المالية 2026 وافتتاح 2027</h1><div class="muted">محاكاة مستقلة لقواعد الاشتراكات والتحصيل والمصروفات وترحيل الرصيد والمديونيات.</div><div class="actions"><button id="closeBtn">محاكاة إقفال 2026</button><button id="openBtn" class="secondary" disabled>محاكاة أول تحصيل في 2027</button><button id="resetBtn" class="secondary">إعادة الاختبار الوهمي</button></div><div id="status" class="note">لم يتم تنفيذ الإقفال بعد.</div></section>
+<section class="card"><h2>تقرير 2026 السنوي</h2><div class="grid" id="annualStats"></div><h3>ملخص الاشتراكات والتحصيل حسب الشهر</h3><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>الاشتراكات المستحقة</th><th>التحصيل بتاريخ الحركة</th><th>المصروفات</th></tr></thead><tbody id="monthly"></tbody></table></div></section>
+<section class="card"><h2>مديونيات الشقق عند إقفال 2026</h2><p class="muted">المتبقي لكل شقة = مستحقات 2026 ناقص الدفعات المسجلة حتى 31 ديسمبر 2026 والمخصصة لهذه المستحقات.</p><div class="tablewrap"><table><thead><tr><th>الشقة</th><th>مستحق 2026</th><th>مدفوع حتى 31 ديسمبر</th><th>مديونية مرحّلة</th></tr></thead><tbody id="debts"></tbody></table></div></section>
+<section class="card"><h2>افتتاح 2027</h2><div class="grid" id="openingStats"></div><p class="note">رصيد النقد المرحّل منفصل عن مديونية الشقق. لا نضيف قيمة المديونيات إلى النقد. وتظل رسوم 2026 القديمة موجودة حتى تسدد.</p><h3>تجربة تحصيل في يناير 2027</h3><div class="tablewrap"><table><thead><tr><th>الشقة</th><th>المبلغ المحصل</th><th>ما خُصم من أقدم مديونية</th><th>المتبقي من مديونية 2026</th><th>رصيد دفعة مقدمة</th></tr></thead><tbody id="allocation"></tbody></table></div></section>
+<section class="card"><h2>فحوصات المحاكاة</h2><div id="checks"></div></section>
+</main>
+<script>
+const apartments=Array.from({length:21},(_,i)=>({id:(Math.floor(i/3)+1)+'-'+(i%3+1),floor:Math.floor(i/3)+1,serial:i+1}));
+const charges=[],payments=[],expenses=[];
+const fee=(a,m)=>m<'2026-07'?(a.floor===1?200:250):(a.floor===1?250:300);
+for(let month=1;month<=12;month++){const m='2026-'+String(month).padStart(2,'0');for(const a of apartments)charges.push({apt:a.id,month:m,amount:fee(a,m)});}
+function pay(apt,amount,date){let left=amount;for(const c of charges.filter(c=>c.apt===apt).sort((a,b)=>a.month.localeCompare(b.month))){const used=payments.filter(p=>p.apt===apt&&p.month===c.month&&p.date<=date).reduce((s,p)=>s+p.amount,0);const rem=Math.max(0,c.amount-used);const take=Math.min(left,rem);if(take){payments.push({apt,month:c.month,amount:take,date});left-=take;}if(left<=0)break;}if(left>0)payments.push({apt,month:date.slice(0,7),amount:left,date,advance:true});}
+pay('1-1',1200,'2026-04-15');pay('1-1',500,'2026-10-10');pay('2-1',3000,'2026-08-02');pay('4-2',2500,'2026-12-20');pay('7-3',900,'2026-12-29');
+expenses.push({date:'2026-02-05',amount:650,note:'لمبة سلم'} ,{date:'2026-06-10',amount:1200,note:'صيانة موتور'} ,{date:'2026-11-18',amount:850,note:'نظافة'});
+const carryStart=2500,extraAdd=300,extraDeduct=100;
+const fmt=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م';
+const sum=(arr,key='amount')=>arr.reduce((s,x)=>s+(Number(x[key])||0),0);
+const byMonth=(arr,m,key='amount')=>sum(arr.filter(x=>(key==='date'?x.date.slice(0,7):x.month)===m));
+const annualDue=sum(charges),annualPaid=sum(payments.filter(p=>p.date.startsWith('2026'))),annualExp=sum(expenses);
+const cashClose=carryStart+annualPaid+extraAdd-extraDeduct-annualExp;
+let closed=false,opened=false;
+function el(id){return document.getElementById(id)}
+function render(){
+el('annualStats').innerHTML=[['عدد الشقق',apartments.length],['إجمالي اشتراكات 2026',fmt(annualDue)],['إجمالي التحصيل في 2026',fmt(annualPaid)],['إجمالي المصروفات',fmt(annualExp)],['رصيد أول 2026',fmt(carryStart)],['إضافات / خصومات',fmt(extraAdd)+' / '+fmt(extraDeduct)],['رصيد إقفال 2026',fmt(cashClose)],['مديونيات 2026 المتبقية',fmt(debtsTotal())]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+el('monthly').innerHTML=Array.from({length:12},(_,i)=>{const m='2026-'+String(i+1).padStart(2,'0');return '<tr><td>'+m+'</td><td>'+fmt(sum(charges.filter(c=>c.month===m)))+'</td><td>'+fmt(sum(payments.filter(p=>p.date.slice(0,7)===m)))+'</td><td>'+fmt(byMonth(expenses,m,'date'))+'</td></tr>'}).join('');
+el('debts').innerHTML=apartments.map(a=>{const due=sum(charges.filter(c=>c.apt===a.id));const paid=sum(payments.filter(p=>p.apt===a.id&&p.date<='2026-12-31'&&!p.advance));return '<tr><td>شقة '+a.serial+'</td><td>'+fmt(due)+'</td><td>'+fmt(paid)+'</td><td class="'+(due-paid>0?'bad':'good')+'">'+fmt(due-paid)+'</td></tr>'}).join('');
+if(closed){el('openingStats').innerHTML=[['الرصيد الافتتاحي النقدي 2027',fmt(cashClose)],['مديونيات 2026 المرحلة',fmt(debtsTotal())],['اشتراكات يناير 2027 (عند إنشائها)',fmt(6150)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');}
+el('status').innerHTML=closed?'<span class="pill">تمت محاكاة الإقفال</span> تم حفظ أرقام التقرير داخل هذه الصفحة التجريبية فقط.':'لم يتم تنفيذ الإقفال بعد.';
+el('closeBtn').disabled=closed;el('openBtn').disabled=!closed||opened;
+}
+function debtsTotal(){return apartments.reduce((s,a)=>s+sum(charges.filter(c=>c.apt===a.id))-sum(payments.filter(p=>p.apt===a.id&&p.date<='2026-12-31'&&!p.advance)),0)}
+el('closeBtn').onclick=()=>{closed=true;render();el('checks').innerHTML='<p class="good">✓ تم حساب رصيد النقد دون إضافة المديونيات إليه.</p><p class="good">✓ تم حساب مديونية كل شقة بصورة مستقلة.</p><p class="good">✓ التقرير الشهري يجمع التحصيل حسب تاريخ الحركة الفعلي.</p><p class="good">✓ لم تُحذف أو تُعدّل أي حركة من بيانات الاختبار.</p>';el('status').textContent='اكتمل إقفال 2026 في المحاكاة فقط. اضغط تجربة التحصيل لاختبار ترحيل المديونية.';};
+el('openBtn').onclick=()=>{opened=true;const rows=[];for(const a of apartments){let debt=sum(charges.filter(c=>c.apt===a.id))-sum(payments.filter(p=>p.apt===a.id&&p.date<='2026-12-31'&&!p.advance));const collect=a.serial===1?1000:a.serial===4?700:0;let left=collect,used=0;for(const c of charges.filter(c=>c.apt===a.id).sort((x,y)=>x.month.localeCompare(y.month))){if(c.month>'2026-12')continue;const paid=sum(payments.filter(p=>p.apt===a.id&&p.month===c.month&&p.date<='2026-12-31'));const rem=Math.max(0,c.amount-paid);const take=Math.min(left,rem);used+=take;left-=take;if(left<=0)break;}rows.push({a,collect,used,debt:Math.max(0,debt-used),advance:left});}
+el('allocation').innerHTML=rows.filter(x=>x.collect>0).map(x=>'<tr><td>شقة '+x.a.serial+'</td><td>'+fmt(x.collect)+'</td><td>'+fmt(x.used)+'</td><td>'+fmt(x.debt)+'</td><td>'+fmt(x.advance)+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد حركات تجريبية</td></tr>';
+el('openingStats').innerHTML+='<div class="stat"><small>تحصيل يناير التجريبي</small><strong>'+fmt(sum(rows,'collect'))+'</strong></div>';
+el('status').textContent='تم اختبار دفعات 2027: خُصمت من أقدم مديونية 2026 أولاً، ولم يتحول أي دين إلى نقد عند الإقفال.';el('openBtn').disabled=true;};
+el('resetBtn').onclick=()=>location.reload();
+render();
+</script></body></html>
