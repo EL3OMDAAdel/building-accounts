@@ -1121,6 +1121,7 @@ syncOldCharges();
 localStorage.setItem(KEY,JSON.stringify(db));
 render();
 const cloudCard=document.getElementById('cloudAuthCard');if(cloudCard)cloudCard.style.display=activeYear===2026?'block':'none';
+if(activeYear===2026)initCloudAuth().catch(e=>{const s=document.getElementById('cloudAuthStatus');if(s)s.textContent='تعذر تهيئة الاتصال: '+e.message;});
 
 /* تسجيل Service Worker يبقى كما في التطبيق الأصلي. */
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
