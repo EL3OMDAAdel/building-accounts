@@ -668,12 +668,13 @@ function floorColor(f){return ['#fce8e6','#e8f0fe','#e6f4ea','#fff4d6','#f3e8fd'
 function aptOwnerCell(a){return `<span style="font-weight:700">${esc(a.name||'اسم غير مسجل')}</span><small style="display:block;opacity:.75">${esc(aptName(a))}</small>`}
 function fee(a,m){return activeYear===2026&&m<'2026-07'?(a.floor===1?200:250):(a.floor===1?250:300)}
 function monthTotal(m){return db.apartments.reduce((sum,a)=>sum+fee(a,m),0)}
-function paidFor(apt,month){return db.payments.filter(p=>p.apt===apt&&p.month===month).reduce((s,p)=>s+(Number(p.amount)||0),0)}
+function isActiveYearMonth(month){return typeof month==='string'&&month.startsWith(String(activeYear)+'-')}
+function paidFor(apt,month){if(!isActiveYearMonth(month))return 0;return db.payments.filter(p=>p.apt===apt&&p.month===month&&isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0)}
 function ensureMonth(m){
  if(!String(m).startsWith(String(activeYear)+'-')){alert('اختر شهرًا من سنة '+activeYear+' فقط.');return 0;}
 let made=0;
 db.apartments.forEach(a=>{
-  const existing=db.charges.find(c=>c.apt===a.id&&c.month===m);
+  const existing=db.charges.find(c=>c.apt===a.id&&c.month===m&&isActiveYearMonth(c.month));
   if(!existing){
    db.charges.push({id:`${m}_${a.id}`,apt:a.id,month:m,amount:fee(a,m)});made++;
   }else if(Number(existing.amount)===0){
@@ -684,18 +685,18 @@ db.apartments.forEach(a=>{
 return made;
 }
 function syncOldCharges(){
-db.charges.forEach(c=>{
+db.charges.filter(c=>isActiveYearMonth(c.month)).forEach(c=>{
   const a=db.apartments.find(x=>x.id===c.apt);
   if(a&&paidFor(c.apt,c.month)===0)c.amount=fee(a,c.month);
 });
 }
-function dueFor(apt,month){return db.charges.filter(c=>c.apt===apt&&c.month===month).reduce((s,c)=>s+(Number(c.amount)||0),0)}
-function debtFor(apt){return db.charges.filter(c=>c.apt===apt).reduce((s,c)=>s+(Number(c.amount)||0),0)-db.payments.filter(p=>p.apt===apt).reduce((s,p)=>s+(Number(p.amount)||0),0)}
+function dueFor(apt,month){if(!isActiveYearMonth(month))return 0;return db.charges.filter(c=>c.apt===apt&&c.month===month&&isActiveYearMonth(c.month)).reduce((s,c)=>s+(Number(c.amount)||0),0)}
+function debtFor(apt){return db.charges.filter(c=>c.apt===apt&&isActiveYearMonth(c.month)).reduce((s,c)=>s+(Number(c.amount)||0),0)-db.payments.filter(p=>p.apt===apt&&isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0)}
 function allocate(apt,amount,date,note){
  if(!String(date).startsWith(String(activeYear)+'-')){alert('تاريخ الدفعة يجب أن يكون داخل سنة '+activeYear);return null;}
 let left=amount;
 const receiptNo='REC-'+date.replace(/-/g,'')+'-'+makeId().slice(-6).toUpperCase();
-const open=db.charges.filter(c=>c.apt===apt).sort((a,b)=>a.month.localeCompare(b.month));
+const open=db.charges.filter(c=>c.apt===apt&&isActiveYearMonth(c.month)).sort((a,b)=>a.month.localeCompare(b.month));
 for(const c of open){
   const rem=(Number(c.amount)||0)-paidFor(apt,c.month);
   if(rem<=0)continue;
@@ -715,8 +716,8 @@ function makeId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():`${Date
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function render(){
-const totalDue=db.charges.reduce((s,c)=>s+(Number(c.amount)||0),0);
-const totalPaid=db.payments.reduce((s,p)=>s+(Number(p.amount)||0),0);
+const totalDue=db.charges.filter(c=>isActiveYearMonth(c.month)).reduce((s,c)=>s+(Number(c.amount)||0),0);
+const totalPaid=db.payments.filter(p=>isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0);
 const exp=db.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
 const debt=totalDue-totalPaid;
 const monthInput=document.getElementById('month');
@@ -757,7 +758,7 @@ document.getElementById('duesBody').innerHTML=rows||'<tr><td colspan="6" class="
 const summary=document.getElementById('duesStatusSummary');
 if(summary)summary.innerHTML=groupDefs.map(g=>`<button type="button" class="dues-summary-chip" onclick="showDuesGroup('${g.key}')" style="border:0;cursor:pointer;background:${g.color};color:${g.text}">${g.title}: <b>${countFor(g.key)}</b> <span aria-hidden="true">⌄</span></button>`).join('');
 
-const recent=[...db.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
+const recent=db.payments.filter(p=>isActiveYearMonth(p.month)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
 document.getElementById('recentPayments').innerHTML=recent.length?recent.map(p=>{
   const a=db.apartments.find(a=>a.id===p.apt);
   return `<tr${a?` style="background:${floorColor(a.floor)};color:#18332e"`:''}><td>${esc(p.date||'')}</td><td>${a?aptOwnerCell(a):esc(p.apt)}</td><td>${money(p.amount)}</td><td>${esc(p.note||'—')}</td></tr>`;
@@ -778,8 +779,8 @@ document.getElementById('rBalance').textContent=money((Number(db.carryForward)||
 document.getElementById('rDebt').textContent=money(debt);
  document.getElementById('annualFeeSummary').textContent='سنة '+activeYear+': اشتراك الدور الأول '+money(fee(db.apartments[0],activeYear+'-01'))+' جنيه، وباقي الأدوار '+money(fee(db.apartments[3],activeYear+'-01'))+' جنيه. إجمالي الشهر '+money(monthTotal(activeYear+'-01'))+' جنيه. لا توجد مديونيات من سنة أخرى.';
 document.getElementById('debtBody').innerHTML=db.apartments.map(a=>{
-  const due=db.charges.filter(c=>c.apt===a.id).reduce((s,c)=>s+(Number(c.amount)||0),0);
-  const p=db.payments.filter(p=>p.apt===a.id).reduce((s,p)=>s+(Number(p.amount)||0),0);
+  const due=db.charges.filter(c=>c.apt===a.id&&isActiveYearMonth(c.month)).reduce((s,c)=>s+(Number(c.amount)||0),0);
+  const p=db.payments.filter(p=>p.apt===a.id&&isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0);
   return `<tr style="background:${floorColor(a.floor)};color:#18332e"><td>${aptOwnerCell(a)}</td><td>${money(due)}</td><td>${money(p)}</td><td>${money(due-p)}</td></tr>`;
 }).join('');
   renderManagement();
@@ -824,14 +825,14 @@ function deleteExtraDeduct(id){
 function renderManagement(){
  const aptLabel=id=>{const a=db.apartments.find(x=>x.id===id);return a?aptOwnerCell(a):esc(String(id))};
  const aptRowStyle=id=>{const a=db.apartments.find(x=>x.id===id);return a?' style="background:'+floorColor(a.floor)+'"':''};
- const paymentMonths=[...new Set([monthNow(),...db.payments.map(p=>p.month).filter(Boolean)])].sort().reverse();
+ const paymentMonths=[...new Set([monthNow(),...db.payments.map(p=>p.month).filter(m=>isActiveYearMonth(m))])].sort().reverse();
  if(!paymentMonths.includes(selectedManagePaymentMonth))selectedManagePaymentMonth=paymentMonths[0]||"";
  document.getElementById("managePaymentMonths").innerHTML=paymentMonths.map(m=>{const total=db.payments.filter(p=>p.month===m).reduce((s,p)=>s+(Number(p.amount)||0),0);return '<button type="button" class="month-choice '+(m===selectedManagePaymentMonth?'active':'')+'" onclick="selectManagePaymentMonth(\''+m+'\')">'+esc(m)+'<small>'+money(total)+' جنيه</small></button>';}).join("");
  const selectedPaymentMonth=selectedManagePaymentMonth;
  const pays=db.payments.filter(p=>p.month===selectedPaymentMonth).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  document.getElementById('managePaymentTotal').textContent=money(pays.reduce((sum,p)=>sum+(Number(p.amount)||0),0))+' جنيه';
  document.getElementById('managePayments').innerHTML=pays.map(p=>`<tr${aptRowStyle(p.apt)}><td>${esc(p.date||'')}</td><td>${aptLabel(p.apt)}</td><td>${esc(p.month||'')}</td><td>${money(p.amount)}</td><td>${esc(p.note||'—')}</td><td><div class="row-actions"><button class="small action-edit" onclick="editPayment('${p.id}')">تعديل</button><button class="small action-delete" onclick="deletePayment('${p.id}')">حذف</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد دفعات لهذا الشهر</td></tr>';
- const charges=[...db.charges].sort((a,b)=>b.month.localeCompare(a.month)||String(a.apt).localeCompare(String(b.apt)));
+ const charges=db.charges.filter(ch=>isActiveYearMonth(ch.month)).slice().sort((a,b)=>b.month.localeCompare(a.month)||String(a.apt).localeCompare(String(b.apt)));
  document.getElementById('manageCharges').innerHTML=charges.map(ch=>`<tr${aptRowStyle(ch.apt)}><td>${esc(ch.month)}</td><td>${aptLabel(ch.apt)}</td><td>${money(ch.amount)}</td><td>${money(paidFor(ch.apt,ch.month))}</td><td><div class="row-actions"><button class="small action-edit" onclick="editCharge('${ch.id}')">تعديل</button><button class="small action-delete" onclick="deleteCharge('${ch.id}')">حذف</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد اشتراكات مسجلة</td></tr>';
  const expenses=[...db.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  document.getElementById('manageExpenses').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date||'')}</td><td>${esc(e.type||'')}</td><td>${esc(e.note||'—')}</td><td>${money(e.amount)}</td><td><button class="small" onclick="editExpense('${e.id}')">تعديل</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد مصروفات</td></tr>';
@@ -994,10 +995,10 @@ document.getElementById('receiptPrint').onclick=()=>window.print();
 document.getElementById('receiptClose').onclick=()=>document.getElementById('receiptModal').classList.remove('open');
 function sendAptDebtWhatsApp(id){
  const a=db.apartments.find(x=>x.id===id);if(!a)return;
- const charges=db.charges.filter(c=>c.apt===id).slice().sort((x,y)=>(x.month||'').localeCompare(y.month||''));
+ const charges=db.charges.filter(c=>c.apt===id&&isActiveYearMonth(c.month)).slice().sort((x,y)=>(x.month||'').localeCompare(y.month||''));
  const rows=charges.map(c=>{const due=Number(c.amount)||0,paid=paidFor(id,c.month),remaining=due-paid;return {month:c.month,due,paid,remaining};}).filter(x=>x.remaining>0);
  const totalDue=charges.reduce((s,c)=>s+(Number(c.amount)||0),0);
- const totalPaid=db.payments.filter(p=>p.apt===id).reduce((s,p)=>s+(Number(p.amount)||0),0);
+ const totalPaid=db.payments.filter(p=>p.apt===id&&isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0);
  const totalDebt=totalDue-totalPaid;
  if(totalDebt<=0){alert('لا توجد مديونية مستحقة على هذه الشقة حالياً.');return;}
  const lines=[
@@ -1023,17 +1024,17 @@ function sendAptDebtWhatsApp(id){
 }
 function renderAptPage(id){
 const a=db.apartments.find(x=>x.id===id);if(!a)return;
-const totalDue=db.charges.filter(c=>c.apt===id).reduce((s,c)=>s+(Number(c.amount)||0),0);
-const totalPaid=db.payments.filter(p=>p.apt===id).reduce((s,p)=>s+(Number(p.amount)||0),0);
+const totalDue=db.charges.filter(c=>c.apt===id&&isActiveYearMonth(c.month)).reduce((s,c)=>s+(Number(c.amount)||0),0);
+const totalPaid=db.payments.filter(p=>p.apt===id&&isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0);
 document.getElementById('aptPageTitle').textContent=aptName(a)+(a.name?' — '+a.name:'');
 document.getElementById('aptPageContact').textContent='رقم الهاتف: '+(a.phone||'غير مسجل');
 document.getElementById('aptPageNotes').value=a.notes||'';
 document.getElementById('aptTotalDue').textContent=money(totalDue)+' ج.م';
 document.getElementById('aptTotalPaid').textContent=money(totalPaid)+' ج.م';
 document.getElementById('aptTotalDebt').textContent=money(totalDue-totalPaid)+' ج.م';
-const months=[...new Set([...db.charges.filter(c=>c.apt===id).map(c=>c.month),...db.payments.filter(p=>p.apt===id).map(p=>p.month)])].sort();
+const months=[...new Set([...db.charges.filter(c=>c.apt===id&&isActiveYearMonth(c.month)).map(c=>c.month),...db.payments.filter(p=>p.apt===id&&isActiveYearMonth(p.month)).map(p=>p.month)])].sort();
 document.getElementById('aptPageMonths').innerHTML=months.length?months.map(m=>{const due=dueFor(id,m),paid=paidFor(id,m),remaining=due-paid;const status=due===0?'دفعة مقدمة':remaining<=0?'مسدد':paid>0?'جزئي':'لم يسدد';return '<tr><td>'+esc(m)+'</td><td>'+money(due)+'</td><td>'+money(paid)+'</td><td>'+money(remaining)+'</td><td>'+status+'</td></tr>';}).join(''):'<tr><td colspan="5" class="empty">لا توجد اشتراكات أو دفعات مسجلة لهذه الشقة</td></tr>';
-const pays=db.payments.filter(p=>p.apt===id).slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.month||'').localeCompare(x.month||''));
+const pays=db.payments.filter(p=>p.apt===id&&isActiveYearMonth(p.month)).slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.month||'').localeCompare(x.month||''));
 const seenReceipts=new Set();document.getElementById('aptPagePayments').innerHTML=pays.length?pays.map(p=>{let receipt='—';if(p.receiptNo&&!seenReceipts.has(p.receiptNo)){seenReceipts.add(p.receiptNo);receipt='<button type="button" class="small action-receipt" onclick="openReceipt(\''+esc(p.receiptNo)+'\')">عرض الإيصال</button>';}return '<tr><td>'+esc(p.date||'غير محدد')+'</td><td>'+esc(p.month||'')+'</td><td>'+money(p.amount)+'</td><td>'+esc(p.note||'—')+'</td><td>'+receipt+'</td></tr>';}).join(''):'<tr><td colspan="5" class="empty">لا توجد دفعات مسجلة</td></tr>';
 }
 function deleteExpense(id){if(confirm('هل تريد حذف هذا المصروف؟')){db.expenses=db.expenses.filter(e=>e.id!==id);save()}}
