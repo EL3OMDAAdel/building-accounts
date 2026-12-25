@@ -614,9 +614,29 @@ function normalizeYearData(d){
 function loadYear(y){
  try{
   let raw=localStorage.getItem(yearKey(y));if(!raw&&y===2026)raw=localStorage.getItem(LEGACY_KEY);
-  if(raw){const d=normalizeYearData(JSON.parse(raw));if(d)return d;}
+  let d=raw?normalizeYearData(JSON.parse(raw)):null;
+  // في الدفاتر الجديدة: انسخ أسماء السكان وأرقام الهواتف فقط إذا كان دفتر السنة
+  // موجوداً بالفعل لكنه أُنشئ سابقاً بلا أسماء. لا تنسخ أي حركة مالية.
+  if(d&&y>2026){
+   const rosterIsBlank=d.apartments.every(a=>!String(a.name||'').trim()&&!String(a.phone||'').trim());
+   if(rosterIsBlank){
+    for(let prev=y-1;prev>=2026;prev--){
+     let p=localStorage.getItem(yearKey(prev));if(!p&&prev===2026)p=localStorage.getItem(LEGACY_KEY);
+     if(!p)continue;
+     try{
+      const source=JSON.parse(p);
+      if(Array.isArray(source.apartments)&&source.apartments.length===21&&source.apartments.some(a=>String(a.name||'').trim()||String(a.phone||'').trim())){
+       const byId=new Map(source.apartments.map(a=>[String(a.id),a]));
+       d.apartments=d.apartments.map(a=>{const src=byId.get(String(a.id));return src?{...a,name:src.name||'',phone:src.phone||''}:a;});
+       break;
+      }
+     }catch(e){}
+    }
+   }
+  }
+  if(d)return d;
   let roster=null;
-  for(let prev=y-1;prev>=2026&&!roster;prev--){let p=localStorage.getItem(yearKey(prev));if(!p&&prev===2026)p=localStorage.getItem(LEGACY_KEY);if(p){try{const d=JSON.parse(p);if(Array.isArray(d.apartments)&&d.apartments.length===21)roster=d.apartments;}catch(e){}}}
+  for(let prev=y-1;prev>=2026&&!roster;prev--){let p=localStorage.getItem(yearKey(prev));if(!p&&prev===2026)p=localStorage.getItem(LEGACY_KEY);if(p){try{const source=JSON.parse(p);if(Array.isArray(source.apartments)&&source.apartments.length===21)roster=source.apartments;}catch(e){}}}
   return freshData(roster);
  }catch(e){console.error('تعذر قراءة بيانات السنة',e);return freshData();}
 }
