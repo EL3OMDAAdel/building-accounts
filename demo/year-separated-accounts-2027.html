@@ -621,8 +621,17 @@ function loadYear(y){
  }catch(e){console.error('تعذر قراءة بيانات السنة',e);return freshData();}
 }
 let db=loadYear(activeYear);
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function flushYearInputs(){
+ for(const [id,key] of [['carryForwardInput','carryForward'],['extraAddInput','extraAdd']]){
+  const el=document.getElementById(id);if(!el)continue;
+  const raw=String(el.value??'').trim();const n=raw===''?0:Number(raw);
+  if(Number.isFinite(n)&&n>=0)db[key]=n;
+ }
+ save();
+}
 function switchYear(y){
+ flushYearInputs();
  const next=Number(y);if(!Number.isInteger(next)||next<2026||next>2040)return;
  activeYear=next;KEY=yearKey(activeYear);db=loadYear(activeYear);currentApt=null;selectedManagePaymentMonth="";
  const m=document.getElementById('month');m.value=monthNow();m.min=activeYear+'-01';m.max=activeYear+'-12';
@@ -1012,7 +1021,7 @@ document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click
 document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
 document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
 }));
-function bindBalanceInput(id,key){const el=document.getElementById(id);el.value=Number(db[key])||0;el.onchange=e=>{const raw=e.target.value.trim();const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0){alert('أدخل مبلغاً صحيحاً موجباً أو صفراً');e.target.value=Number(db[key])||0;return;}db[key]=v;save();};}
+function bindBalanceInput(id,key){const el=document.getElementById(id);el.value=Number(db[key])||0;const commit=e=>{const raw=String(e.target.value??'').trim();const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0){alert('أدخل مبلغاً صحيحاً موجباً أو صفراً');e.target.value=Number(db[key])||0;return;}db[key]=v;save();};el.oninput=commit;el.onchange=commit;}
 bindBalanceInput('carryForwardInput','carryForward');
 bindBalanceInput('extraAddInput','extraAdd');
 const yearSelect=document.getElementById('yearSelect');yearSelect.innerHTML=Array.from({length:15},(_,i)=>2026+i).map(y=>'<option value="'+y+'">'+y+'</option>').join('');yearSelect.value=String(activeYear);yearSelect.onchange=e=>switchYear(e.target.value);
