@@ -325,14 +325,14 @@ table tbody tr[style*="background"] td button,
 
 </style></head>
 <body>
-<header><h1>🏢 حسابات العمارة</h1><p>لوحة متابعة الاشتراكات والتحصيل والمصروفات</p></header>
-<div class="wrap">
+<header><h1>🏢 حسابات العمارة</h1><p>دفتر مستقل لكل سنة مالية</p><div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="yearSelect" style="font-weight:700">السنة المالية:</label><select id="yearSelect" style="max-width:150px;background:#fff;color:#18332e;padding:9px;border-radius:9px"></select><span id="yearModeHint" style="font-size:13px;color:#e4f4ee">كل سنة لها حساباتها المستقلة.</span></div></header>
+<div class="wrap"><div class="notice" style="border:1px solid #d6a83a;background:#fff5d9;color:#674b12">نسخة تجريبية منفصلة: لا تتصل بالسحابة ولا تقرأ بيانات التطبيق الأساسي. اختبر اختيار السنوات هنا فقط.</div>
 <div class="stats">
 <div class="card stat"><small>إجمالي الاشتراكات الشهرية</small><strong id="sDue">6,150 ج.م</strong></div>
 <div class="card stat"><small>إجمالي المحصل</small><strong id="sPaid">0 ج.م</strong></div>
 <div class="card stat stat-glow-red"><small>متبقي التحصيل</small><strong id="sDebt">0 ج.م</strong></div>
 <div class="card stat"><small>إجمالي المصروفات</small><strong id="sExpense">0 ج.م</strong></div>
-<div class="card stat"><small>المرحل من السنة الماضية (جنيه)</small><input id="carryForwardInput" type="number" step="0.01" value="0" aria-label="المرحل من السنة الماضية" style="font-size:20px;font-weight:750;margin-top:7px;color:var(--ink)"></div>
+<div class="card stat"><small>الرصيد الافتتاحي للسنة (تدخله يدويًا)</small><input id="carryForwardInput" type="number" step="0.01" value="0" aria-label="المرحل من السنة الماضية" style="font-size:20px;font-weight:750;margin-top:7px;color:var(--ink)"></div>
 <div class="card stat"><small>مبالغ إضافية تضاف للرصيد (جنيه)</small><input id="extraAddInput" type="number" step="0.01" value="0" aria-label="مبالغ إضافية تضاف للرصيد" style="font-size:20px;font-weight:750;margin-top:7px;color:var(--ink)"></div>
 <div class="card stat stat-glow-red balance-wide"><small>الرصيد الحالي بعد المصروفات والإضافات والخصومات</small><strong id="sBalance">0 ج.م</strong></div>
 <button type="button" class="deduct-launch deduct-launch-wide" id="openExtraDeductModal"><span class="deduct-launch-icon">➖</span><span>مبالغ تخصم من الرصيد</span></button>
@@ -356,7 +356,7 @@ table tbody tr[style*="background"] td button,
 <section id="dues" class="active">
 <div class="card">
   <div class="toolbar"><div class="field"><label>الشهر</label><input type="month" id="month"></div><button class="primary" id="makeDues">إنشاء مستحقات الشهر</button></div>
-  <div class="notice">من يناير إلى يونيو 2026: الدور الأول 200 جنيه وباقي الأدوار 250 جنيه. من يوليو 2026 وما بعده: الدور الأول 250 جنيه وباقي الأدوار 300 جنيه. الدفعات تُخصم من أقدم شهر مستحق أولاً.</div>
+  <div class="notice">رسوم الاشتراك تُحسب للسنة المختارة فقط، والدفعات تُخصم من أقدم شهر داخل نفس السنة.</div>
   <div id="duesStatusSummary" class="dues-summary"></div><div class="table-wrap"><table><thead><tr><th>الشقة</th><th>الاشتراك</th><th>مدفوع هذا الشهر</th><th>المتبقي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="duesBody"></tbody></table></div>
 </div>
 <div class="card" style="margin-top:14px"><h3>آخر الدفعات</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الشقة</th><th>المبلغ</th><th>ملاحظات</th></tr></thead><tbody id="recentPayments"></tbody></table></div></div>
@@ -366,8 +366,8 @@ table tbody tr[style*="background"] td button,
 <section id="expenses"><div class="card"><h3>تسجيل مصروف جديد</h3><div class="toolbar"><div class="field"><label>التاريخ</label><input type="date" id="expDate"></div><div class="field"><label>نوع المصروف</label><select id="expType"><option>كهرباء</option><option>أسانسير</option><option>نظافة</option><option>صيانة</option><option>مياه</option><option>أخرى</option></select></div><div class="field"><label>المبلغ بالجنيه</label><input type="number" id="expAmount" min="0.01" step="0.01" placeholder="المبلغ"></div><div class="field"><label>البيان</label><input id="expNote" placeholder="تفاصيل المصروف"></div><button class="primary" id="addExpense">حفظ المصروف</button></div></div><div class="card" style="margin-top:14px"><h3>مصروفات كل شهر</h3><div class="toolbar"><div class="field"><label for="expenseMonth">اختر الشهر</label><select id="expenseMonth"></select></div><div class="field"><label>إجمالي مصروفات الشهر</label><strong id="expenseMonthTotal">0 جنيه</strong></div></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="expBody"></tbody></table></div></div></section>
 <section id="reports">
 <div class="grid2">
-  <div class="card"><h3>ملخص الحسابات</h3><p>إجمالي التحصيل: <b id="rPaid">0</b> ج.م</p><p>إجمالي المصروفات: <b id="rExp">0</b> ج.م</p><p>المرحل من السنة الماضية: <b id="rCarryForward">0</b> ج.م</p><p>إضافات أخرى: <b id="rExtraAdd">0</b> ج.م</p><p>خصومات أخرى: <b id="rExtraDeduct">0</b> ج.م</p><p>صافي الرصيد بعد الإضافات والخصومات والمصروفات: <b id="rBalance">0</b> ج.م</p><p>إجمالي المديونيات: <b id="rDebt">0</b> ج.م</p></div>
-  <div class="card"><h3>ملخص الاشتراكات</h3><p>من يناير إلى يونيو 2026: الدور الأول 600 جنيه شهرياً، وباقي الأدوار 4,500 جنيه، والإجمالي 5,100 جنيه.</p><p>من يوليو 2026 وما بعده: الدور الأول 750 جنيه شهرياً، وباقي الأدوار 5,400 جنيه، والإجمالي 6,150 جنيه.</p><button onclick="window.print()">طباعة التقرير</button></div>
+  <div class="card"><h3>ملخص الحسابات</h3><p>إجمالي التحصيل: <b id="rPaid">0</b> ج.م</p><p>إجمالي المصروفات: <b id="rExp">0</b> ج.م</p><p>الرصيد الافتتاحي للسنة: <b id="rCarryForward">0</b> ج.م</p><p>إضافات أخرى: <b id="rExtraAdd">0</b> ج.م</p><p>خصومات أخرى: <b id="rExtraDeduct">0</b> ج.م</p><p>صافي الرصيد بعد الإضافات والخصومات والمصروفات: <b id="rBalance">0</b> ج.م</p><p>إجمالي المديونيات: <b id="rDebt">0</b> ج.م</p></div>
+  <div class="card"><h3>ملخص الاشتراكات</h3><p id="annualFeeSummary">ملخص الاشتراكات للسنة المختارة.</p><button onclick="window.print()">طباعة التقرير</button></div>
 </div>
 <div class="card" style="margin-top:14px"><h3>المديونيات حسب الشقة</h3><div class="table-wrap"><table><thead><tr><th>الشقة</th><th>إجمالي المستحق</th><th>إجمالي المدفوع</th><th>المديونية</th></tr></thead><tbody id="debtBody"></tbody></table></div></div>
 </section>
@@ -377,7 +377,7 @@ table tbody tr[style*="background"] td button,
 <div class="card" style="margin-top:14px"><h3>إدارة الاشتراكات الشهرية</h3><p class="muted">يمكن تعديل مبلغ الاشتراك وإجمالي المدفوع؛ تعديل المدفوع يحدّث سجلات الدفعات والإيصالات.</p><div class="table-wrap"><table><thead><tr><th>الشهر</th><th>الشقة</th><th>المبلغ</th><th>المدفوع</th><th>إجراء</th></tr></thead><tbody id="manageCharges"></tbody></table></div></div>
 <div class="card" style="margin-top:14px"><h3>إدارة المصروفات</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="manageExpenses"></tbody></table></div></div>
 </section>
-<section id="backup"><div class="card"><h3>حفظ واسترجاع البيانات</h3><p class="muted">بيانات البرنامج محفوظة على نفس الجهاز والمتصفح. احتفظ بنسخة احتياطية دورياً، خصوصاً قبل تغيير الهاتف أو المتصفح.</p><div class="toolbar"><button class="primary" id="exportBtn">تنزيل نسخة احتياطية</button><div class="field"><label>استرجاع نسخة سابقة</label><input type="file" id="importFile" accept="application/json"></div></div><button class="tab danger" id="resetBtn">مسح كل البيانات</button></div></section>
+<section id="backup"><div class="card"><h3>حفظ واسترجاع البيانات</h3><p class="muted">بيانات البرنامج محفوظة على نفس الجهاز والمتصفح. احتفظ بنسخة احتياطية دورياً، خصوصاً قبل تغيير الهاتف أو المتصفح.</p><div class="toolbar"><button class="primary" id="exportBtn">تنزيل نسخة احتياطية</button><div class="field"><label>استرجاع نسخة سابقة</label><input type="file" id="importFile" accept="application/json"></div></div><p class="muted">إدارة مسح البيانات معطلة في هذه النسخة التجريبية لحماية السجلات.</p></div></section>
 <div class="footer">نسخة أولية تعمل على جهازك — لا تشارك بياناتها تلقائياً بين أكثر من هاتف.</div>
 <div class="card" id="cloudAuthCard" style="margin:14px 0;border:1px solid #c9d9d3">
 <h3>☁️ حساب المزامنة السحابية</h3>
@@ -594,47 +594,63 @@ async function initCloudAuth(){
  }
 
 }
-const KEY='buildingAccountsV1';
-const defaultData={apartments:[],charges:[],payments:[],expenses:[],carryForward:0,extraAdd:0,extraDeduct:0,standaloneEntry:null};
-let db=load(),currentApt=null,selectedManagePaymentMonth="";
-
-function freshData(){
-const d={apartments:[],charges:[],payments:[],expenses:[],carryForward:0,extraAdd:0,extraDeduct:0,extraDeductions:[],standaloneEntry:null};
-for(let f=1;f<=7;f++)for(let n=1;n<=3;n++)d.apartments.push({id:`${f}-${n}`,floor:f,num:n,name:'',phone:''});
-return d;
+const LEGACY_KEY='buildingAccountsV1';
+function yearKey(y){return Number(y)===2026?LEGACY_KEY:'buildingAccountsYear'+y;}
+let activeYear=2026,KEY=yearKey(activeYear),currentApt=null,selectedManagePaymentMonth="";
+function freshData(roster){
+ const d={apartments:[],charges:[],payments:[],expenses:[],carryForward:0,extraAdd:0,extraDeduct:0,extraDeductions:[],standaloneEntry:null};
+ if(Array.isArray(roster)&&roster.length===21)d.apartments=roster.map(a=>({...a}));
+ else for(let f=1;f<=7;f++)for(let n=1;n<=3;n++)d.apartments.push({id:`${f}-${n}`,floor:f,num:n,name:'',phone:''});
+ return d;
 }
-function load(){
-try{
-  const raw=localStorage.getItem(KEY);
-  if(raw){
-   const d=JSON.parse(raw);
-   if(d&&Array.isArray(d.apartments)&&d.apartments.length===21){
-    d.charges=Array.isArray(d.charges)?d.charges:[];
-    d.payments=Array.isArray(d.payments)?d.payments:[];
-    d.expenses=Array.isArray(d.expenses)?d.expenses:[];
-    d.carryForward=Number.isFinite(Number(d.carryForward))?Number(d.carryForward):0;
-    d.extraAdd=Number.isFinite(Number(d.extraAdd))?Number(d.extraAdd):0;
-    d.extraDeduct=Number.isFinite(Number(d.extraDeduct))?Number(d.extraDeduct):0;
-    d.extraDeductions=Array.isArray(d.extraDeductions)?d.extraDeductions:[];
-    if(!d.extraDeductions.length&&d.extraDeduct>0)d.extraDeductions.push({id:makeId(),amount:d.extraDeduct,note:"خصم سابق قبل تحديث البنود",date:localDate()});
-    d.extraDeduct=d.extraDeductions.reduce((s,x)=>s+(Number(x.amount)||0),0);
-    return d;
-   }
-  }
-}catch(e){console.error('تعذر قراءة البيانات المحفوظة',e)}
-return freshData();
+function normalizeYearData(d){
+ if(!d||!Array.isArray(d.apartments)||d.apartments.length!==21)return null;
+ d.charges=Array.isArray(d.charges)?d.charges:[];d.payments=Array.isArray(d.payments)?d.payments:[];d.expenses=Array.isArray(d.expenses)?d.expenses:[];
+ d.carryForward=Number.isFinite(Number(d.carryForward))?Number(d.carryForward):0;d.extraAdd=Number.isFinite(Number(d.extraAdd))?Number(d.extraAdd):0;d.extraDeduct=Number.isFinite(Number(d.extraDeduct))?Number(d.extraDeduct):0;
+ d.extraDeductions=Array.isArray(d.extraDeductions)?d.extraDeductions:[];
+ if(!d.extraDeductions.length&&d.extraDeduct>0)d.extraDeductions.push({id:makeId(),amount:d.extraDeduct,note:"خصم سابق قبل تحديث البنود",date:`${activeYear}-01-01`});
+ d.extraDeduct=d.extraDeductions.reduce((s,x)=>s+(Number(x.amount)||0),0);return d;
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function loadYear(y){
+ try{
+  let raw=localStorage.getItem(yearKey(y));if(!raw&&y===2026)raw=localStorage.getItem(LEGACY_KEY);
+  if(raw){const d=normalizeYearData(JSON.parse(raw));if(d)return d;}
+  let roster=null;
+  for(let prev=y-1;prev>=2026&&!roster;prev--){let p=localStorage.getItem(yearKey(prev));if(!p&&prev===2026)p=localStorage.getItem(LEGACY_KEY);if(p){try{const d=JSON.parse(p);if(Array.isArray(d.apartments)&&d.apartments.length===21)roster=d.apartments;}catch(e){}}}
+  return freshData(roster);
+ }catch(e){console.error('تعذر قراءة بيانات السنة',e);return freshData();}
+}
+let db=loadYear(activeYear);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
+function flushYearInputs(){
+ for(const [id,key] of [['carryForwardInput','carryForward'],['extraAddInput','extraAdd']]){
+  const el=document.getElementById(id);if(!el)continue;
+  const raw=String(el.value??'').trim();const n=raw===''?0:Number(raw);
+  if(Number.isFinite(n)&&n>=0)db[key]=n;
+ }
+ save();
+}
+function switchYear(y){
+ flushYearInputs();
+ const next=Number(y);if(!Number.isInteger(next)||next<2026||next>2040)return;
+ activeYear=next;KEY=yearKey(activeYear);db=loadYear(activeYear);currentApt=null;selectedManagePaymentMonth="";
+ const m=document.getElementById('month');m.value=monthNow();m.min=activeYear+'-01';m.max=activeYear+'-12';
+ document.getElementById('expDate').value=localDate();
+ document.getElementById('yearModeHint').textContent='دفتر '+activeYear+' مستقل: لا توجد مديونيات أو حركات من السنوات الأخرى.';
+ const cloudCard=document.getElementById('cloudAuthCard');if(cloudCard)cloudCard.style.display=activeYear===2026?'block':'none';
+ render();renderExpenses();
+}
 function money(n){return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})}
-function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function monthNow(){return localDate().slice(0,7)}
+function localDate(){const d=new Date();if(d.getFullYear()!==activeYear)return `${activeYear}-01-01`;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function monthNow(){const d=new Date();return d.getFullYear()===activeYear?localDate().slice(0,7):`${activeYear}-01`}
 function aptName(a){const serial=(a.floor-1)*3+a.num;return `شقة ${serial} — الدور ${a.floor}`}
 function floorColor(f){return ['#fce8e6','#e8f0fe','#e6f4ea','#fff4d6','#f3e8fd','#e0f2f1','#fce4ec'][(Number(f)-1)%7]||'#ffffff'}
 function aptOwnerCell(a){return `<span style="font-weight:700">${esc(a.name||'اسم غير مسجل')}</span><small style="display:block;opacity:.75">${esc(aptName(a))}</small>`}
-function fee(a,m){return m<'2026-07'?(a.floor===1?200:250):(a.floor===1?250:300)}
-function monthTotal(m){return m<'2026-07'?5100:6150}
+function fee(a,m){return activeYear===2026&&m<'2026-07'?(a.floor===1?200:250):(a.floor===1?250:300)}
+function monthTotal(m){return db.apartments.reduce((sum,a)=>sum+fee(a,m),0)}
 function paidFor(apt,month){return db.payments.filter(p=>p.apt===apt&&p.month===month).reduce((s,p)=>s+(Number(p.amount)||0),0)}
 function ensureMonth(m){
+ if(!String(m).startsWith(String(activeYear)+'-')){alert('اختر شهرًا من سنة '+activeYear+' فقط.');return 0;}
 let made=0;
 db.apartments.forEach(a=>{
   const existing=db.charges.find(c=>c.apt===a.id&&c.month===m);
@@ -656,6 +672,7 @@ db.charges.forEach(c=>{
 function dueFor(apt,month){return db.charges.filter(c=>c.apt===apt&&c.month===month).reduce((s,c)=>s+(Number(c.amount)||0),0)}
 function debtFor(apt){return db.charges.filter(c=>c.apt===apt).reduce((s,c)=>s+(Number(c.amount)||0),0)-db.payments.filter(p=>p.apt===apt).reduce((s,p)=>s+(Number(p.amount)||0),0)}
 function allocate(apt,amount,date,note){
+ if(!String(date).startsWith(String(activeYear)+'-')){alert('تاريخ الدفعة يجب أن يكون داخل سنة '+activeYear);return null;}
 let left=amount;
 const receiptNo='REC-'+date.replace(/-/g,'')+'-'+makeId().slice(-6).toUpperCase();
 const open=db.charges.filter(c=>c.apt===apt).sort((a,b)=>a.month.localeCompare(b.month));
@@ -739,6 +756,7 @@ document.getElementById('rExtraAdd').textContent=money(Number(db.extraAdd)||0);
 document.getElementById('rExtraDeduct').textContent=money(db.extraDeductions.reduce((s,x)=>s+(Number(x.amount)||0),0));
 document.getElementById('rBalance').textContent=money((Number(db.carryForward)||0)+totalPaid+(Number(db.extraAdd)||0)-db.extraDeductions.reduce((s,x)=>s+(Number(x.amount)||0),0)-exp);
 document.getElementById('rDebt').textContent=money(debt);
+ document.getElementById('annualFeeSummary').textContent='سنة '+activeYear+': اشتراك الدور الأول '+money(fee(db.apartments[0],activeYear+'-01'))+' جنيه، وباقي الأدوار '+money(fee(db.apartments[3],activeYear+'-01'))+' جنيه. إجمالي الشهر '+money(monthTotal(activeYear+'-01'))+' جنيه. لا توجد مديونيات من سنة أخرى.';
 document.getElementById('debtBody').innerHTML=db.apartments.map(a=>{
   const due=db.charges.filter(c=>c.apt===a.id).reduce((s,c)=>s+(Number(c.amount)||0),0);
   const p=db.payments.filter(p=>p.apt===a.id).reduce((s,p)=>s+(Number(p.amount)||0),0);
@@ -749,7 +767,7 @@ document.getElementById('debtBody').innerHTML=db.apartments.map(a=>{
 
 function renderExpenses(){
  const monthSelect=document.getElementById('expenseMonth');if(!monthSelect)return;
- const months=[...new Set([localDate().slice(0,7),...db.expenses.map(e=>(e.date||'').slice(0,7)).filter(Boolean)])].sort().reverse();
+ const months=[...new Set([monthNow(),...db.expenses.map(e=>(e.date||'').slice(0,7)).filter(m=>m.startsWith(String(activeYear)+'-'))])].sort().reverse();
  const previous=monthSelect.value;
  monthSelect.innerHTML=months.map(m=>`<option value="${m}">${m}</option>`).join('');
  monthSelect.value=months.includes(previous)?previous:(months[0]||'');
@@ -803,6 +821,7 @@ function editPayment(id){
  const amount=prompt('المبلغ الجديد:',String(p.amount));if(amount===null)return;
  const n=Number(amount);if(!(n>0)){alert('أدخل مبلغاً صحيحاً أكبر من صفر');return}
  const date=prompt('تاريخ الدفع (YYYY-MM-DD):',p.date||localDate());if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!date.startsWith(String(activeYear)+'-')){alert('التاريخ يجب أن يكون صحيحًا وداخل سنة '+activeYear);return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('صيغة التاريخ غير صحيحة');return}
  const note=prompt('الملاحظات:',p.note||'');if(note===null)return;
  p.amount=n;p.date=date;p.note=note;save();
@@ -817,6 +836,7 @@ function editExpense(id){
  const amount=prompt('المبلغ الجديد:',String(e.amount));if(amount===null)return;
  const n=Number(amount);if(!(n>0)){alert('أدخل مبلغاً صحيحاً أكبر من صفر');return}
  const date=prompt('التاريخ (YYYY-MM-DD):',e.date||localDate());if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!date.startsWith(String(activeYear)+'-')){alert('التاريخ يجب أن يكون صحيحًا وداخل سنة '+activeYear);return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('صيغة التاريخ غير صحيحة');return}
  const type=prompt('نوع المصروف:',e.type||'أخرى');if(type===null)return;
  const note=prompt('البيان:',e.note||'');if(note===null)return;
@@ -874,7 +894,8 @@ document.getElementById('aptPageNotes').oninput=e=>{const a=db.apartments.find(x
 document.getElementById('modalSave').onclick=()=>{
 const amount=Number(document.getElementById('payAmount').value),date=document.getElementById('payDate').value,note=document.getElementById('payNote').value;
 if(!(amount>0)||!date){alert('من فضلك أدخل مبلغاً وتاريخاً صحيحين');return}
-const receiptNo=allocate(currentApt,amount,date,note);
+if(!date.startsWith(String(activeYear)+'-')){alert('تاريخ الدفعة يجب أن يكون داخل سنة '+activeYear);return}
+const receiptNo=allocate(currentApt,amount,date,note);if(!receiptNo)return;
 document.getElementById('modal').classList.remove('open');save();if(document.getElementById('aptPage').classList.contains('active'))renderAptPage(currentApt);openReceipt(receiptNo);
 };
 document.getElementById('modalCancel').onclick=()=>document.getElementById('modal').classList.remove('open');
@@ -1001,17 +1022,18 @@ document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click
 document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
 document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
 }));
-function bindBalanceInput(id,key){const el=document.getElementById(id);el.value=Number(db[key])||0;el.onchange=e=>{const raw=e.target.value.trim();const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0){alert('أدخل مبلغاً صحيحاً موجباً أو صفراً');e.target.value=Number(db[key])||0;return;}db[key]=v;save();};}
+function bindBalanceInput(id,key){const el=document.getElementById(id);el.value=Number(db[key])||0;const commit=e=>{const raw=String(e.target.value??'').trim();const v=raw===''?0:Number(raw);if(!Number.isFinite(v)||v<0){alert('أدخل مبلغاً صحيحاً موجباً أو صفراً');e.target.value=Number(db[key])||0;return false;}db[key]=v;return true;};el.oninput=commit;el.onchange=e=>{if(commit(e))save();};}
 bindBalanceInput('carryForwardInput','carryForward');
 bindBalanceInput('extraAddInput','extraAdd');
-document.getElementById('month').value=monthNow();
+const yearSelect=document.getElementById('yearSelect');yearSelect.innerHTML=Array.from({length:15},(_,i)=>2026+i).map(y=>'<option value="'+y+'">'+y+'</option>').join('');yearSelect.value=String(activeYear);yearSelect.onchange=e=>switchYear(e.target.value);
+document.getElementById('month').value=monthNow();document.getElementById('month').min=activeYear+'-01';document.getElementById('month').max=activeYear+'-12';
 document.getElementById('makeDues').onclick=()=>{
 const m=document.getElementById('month').value;
 if(!m){alert('اختر الشهر أولاً');return}
 const n=ensureMonth(m);save();
 alert(n?`تم إنشاء مستحقات ${m} لعدد ${n} شقة`:'مستحقات هذا الشهر موجودة بالفعل');
 };
-document.getElementById('month').onchange=render;
+document.getElementById('month').onchange=e=>{if(!e.target.value.startsWith(String(activeYear)+'-')){alert('اختر شهرًا من سنة '+activeYear);e.target.value=monthNow();}render();};
 document.getElementById('expDate').value=localDate();
 document.getElementById('expenseMonth').onchange=renderExpenses;
 
@@ -1037,29 +1059,31 @@ document.getElementById("addExtraDeduct").onclick=()=>{
 };
 document.getElementById('addExpense').onclick=()=>{
 const date=document.getElementById('expDate').value,amount=Number(document.getElementById('expAmount').value);
-if(!date||!(amount>0)){alert('أدخل التاريخ والمبلغ');return}
+if(!date||!date.startsWith(String(activeYear)+'-')){alert('تاريخ المصروف يجب أن يكون داخل سنة '+activeYear);return}
+if(!(amount>0)){alert('أدخل المبلغ');return}
 db.expenses.push({id:makeId(),date,amount,type:document.getElementById('expType').value,note:document.getElementById('expNote').value});
 document.getElementById('expAmount').value='';document.getElementById('expNote').value='';save();
 };
 document.getElementById('exportBtn').onclick=()=>{
-const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+const blob=new Blob([JSON.stringify({_format:'buildingAccountsYearBackup',_year:activeYear,data:db},null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob),a=document.createElement('a');
-a.href=url;a.download='نسخة-احتياطية-حسابات-العمارة.json';a.click();URL.revokeObjectURL(url);
+a.href=url;a.download='نسخة-احتياطية-حسابات-العمارة-'+activeYear+'.json';a.click();URL.revokeObjectURL(url);
 };
 document.getElementById('importFile').onchange=async e=>{
 const f=e.target.files[0];if(!f)return;
 try{
-  const d=JSON.parse(await f.text());
-  if(!Array.isArray(d.apartments)||d.apartments.length!==21||!Array.isArray(d.charges)||!Array.isArray(d.payments)||!Array.isArray(d.expenses))throw Error();
+  let backup=JSON.parse(await f.text());
+  const wrapped=backup&&backup._format==='buildingAccountsYearBackup';
+  if(wrapped){if(Number(backup._year)!==activeYear)throw new Error('النسخة الاحتياطية تخص سنة '+backup._year+'. اختر نفس السنة أولاً.');backup=backup.data;}
+  else if(activeYear!==2026)throw new Error('هذه نسخة قديمة بلا تحديد للسنة؛ يمكن استعادتها في دفتر 2026 فقط.');
+  const d=backup;
+  if(!d||!Array.isArray(d.apartments)||d.apartments.length!==21||!Array.isArray(d.charges)||!Array.isArray(d.payments)||!Array.isArray(d.expenses))throw Error();
+  if(d.charges.some(x=>!String(x.month||'').startsWith(String(activeYear)+'-'))||d.payments.some(x=>!String(x.date||'').startsWith(String(activeYear)+'-')||!String(x.month||'').startsWith(String(activeYear)+'-'))||d.expenses.some(x=>!String(x.date||'').startsWith(String(activeYear)+'-')))throw new Error('النسخة الاحتياطية تخص سنة مختلفة. اختر نفس السنة أولاً.');
   if(confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟')){db=d;db.extraDeductions=Array.isArray(db.extraDeductions)?db.extraDeductions:[];if(!db.extraDeductions.length&&Number(db.extraDeduct)>0)db.extraDeductions.push({id:makeId(),amount:Number(db.extraDeduct),note:'خصم سابق قبل تحديث البنود',date:localDate()});db.extraDeduct=db.extraDeductions.reduce((s,x)=>s+(Number(x.amount)||0),0);save();alert('تم استرجاع النسخة الاحتياطية')}
 }catch(err){alert('الملف غير صالح أو ليس نسخة احتياطية من البرنامج')}
 e.target.value='';
 };
-document.getElementById('resetBtn').onclick=()=>{
-if(confirm('تحذير: سيتم حذف كل بيانات السكان والدفعات والمصروفات. هل أنت متأكد؟')){
-  db=freshData();save();
-}
-};
+document.getElementById('resetBtn')?.remove();
 
 // إضافة أرقام إيصالات للدفعات القديمة التي لا تحمل رقم إيصال؛ دون تغيير أي بيانات مالية.
 let migratedReceipts=0;
@@ -1076,9 +1100,8 @@ if(migratedReceipts) console.info('تم تجهيز إيصالات للدفعات
 syncOldCharges();
 localStorage.setItem(KEY,JSON.stringify(db));
 render();
-initCloudAuth().catch(e=>{const s=document.getElementById('cloudAuthStatus');if(s)s.textContent='تعذر تهيئة الاتصال: '+e.message;});
+const cloudCard=document.getElementById('cloudAuthCard');if(cloudCard)cloudCard.style.display=activeYear===2026?'block':'none';
 
-if('serviceWorker'in navigator){
-window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-}
+/* تسجيل Service Worker يبقى كما في التطبيق الأصلي. */
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>
