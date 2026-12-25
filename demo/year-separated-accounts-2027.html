@@ -621,6 +621,7 @@ function loadYear(y){
  }catch(e){console.error('تعذر قراءة بيانات السنة',e);return freshData();}
 }
 let db=loadYear(activeYear);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
 function switchYear(y){
  const next=Number(y);if(!Number.isInteger(next)||next<2026||next>2040)return;
  activeYear=next;KEY=yearKey(activeYear);db=loadYear(activeYear);currentApt=null;selectedManagePaymentMonth="";
