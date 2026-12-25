@@ -366,7 +366,7 @@ table tbody tr[style*="background"] td button,
 <section id="expenses"><div class="card"><h3>تسجيل مصروف جديد</h3><div class="toolbar"><div class="field"><label>التاريخ</label><input type="date" id="expDate"></div><div class="field"><label>نوع المصروف</label><select id="expType"><option>كهرباء</option><option>أسانسير</option><option>نظافة</option><option>صيانة</option><option>مياه</option><option>أخرى</option></select></div><div class="field"><label>المبلغ بالجنيه</label><input type="number" id="expAmount" min="0.01" step="0.01" placeholder="المبلغ"></div><div class="field"><label>البيان</label><input id="expNote" placeholder="تفاصيل المصروف"></div><button class="primary" id="addExpense">حفظ المصروف</button></div></div><div class="card" style="margin-top:14px"><h3>مصروفات كل شهر</h3><div class="toolbar"><div class="field"><label for="expenseMonth">اختر الشهر</label><select id="expenseMonth"></select></div><div class="field"><label>إجمالي مصروفات الشهر</label><strong id="expenseMonthTotal">0 جنيه</strong></div></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="expBody"></tbody></table></div></div></section>
 <section id="reports">
 <div class="grid2">
-  <div class="card"><h3>ملخص الحسابات</h3><p>إجمالي التحصيل: <b id="rPaid">0</b> ج.م</p><p>إجمالي المصروفات: <b id="rExp">0</b> ج.م</p><p>المرحل من السنة الماضية: <b id="rCarryForward">0</b> ج.م</p><p>إضافات أخرى: <b id="rExtraAdd">0</b> ج.م</p><p>خصومات أخرى: <b id="rExtraDeduct">0</b> ج.م</p><p>صافي الرصيد بعد الإضافات والخصومات والمصروفات: <b id="rBalance">0</b> ج.م</p><p>إجمالي المديونيات: <b id="rDebt">0</b> ج.م</p></div>
+  <div class="card"><h3>ملخص الحسابات</h3><p>إجمالي التحصيل: <b id="rPaid">0</b> ج.م</p><p>إجمالي المصروفات: <b id="rExp">0</b> ج.م</p><p>الرصيد الافتتاحي للسنة: <b id="rCarryForward">0</b> ج.م</p><p>إضافات أخرى: <b id="rExtraAdd">0</b> ج.م</p><p>خصومات أخرى: <b id="rExtraDeduct">0</b> ج.م</p><p>صافي الرصيد بعد الإضافات والخصومات والمصروفات: <b id="rBalance">0</b> ج.م</p><p>إجمالي المديونيات: <b id="rDebt">0</b> ج.م</p></div>
   <div class="card"><h3>ملخص الاشتراكات</h3><p id="annualFeeSummary">ملخص الاشتراكات للسنة المختارة.</p><button onclick="window.print()">طباعة التقرير</button></div>
 </div>
 <div class="card" style="margin-top:14px"><h3>المديونيات حسب الشقة</h3><div class="table-wrap"><table><thead><tr><th>الشقة</th><th>إجمالي المستحق</th><th>إجمالي المدفوع</th><th>المديونية</th></tr></thead><tbody id="debtBody"></tbody></table></div></div>
@@ -810,6 +810,7 @@ function editPayment(id){
  const amount=prompt('المبلغ الجديد:',String(p.amount));if(amount===null)return;
  const n=Number(amount);if(!(n>0)){alert('أدخل مبلغاً صحيحاً أكبر من صفر');return}
  const date=prompt('تاريخ الدفع (YYYY-MM-DD):',p.date||localDate());if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!date.startsWith(String(activeYear)+'-')){alert('التاريخ يجب أن يكون صحيحًا وداخل سنة '+activeYear);return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('صيغة التاريخ غير صحيحة');return}
  const note=prompt('الملاحظات:',p.note||'');if(note===null)return;
  p.amount=n;p.date=date;p.note=note;save();
@@ -824,6 +825,7 @@ function editExpense(id){
  const amount=prompt('المبلغ الجديد:',String(e.amount));if(amount===null)return;
  const n=Number(amount);if(!(n>0)){alert('أدخل مبلغاً صحيحاً أكبر من صفر');return}
  const date=prompt('التاريخ (YYYY-MM-DD):',e.date||localDate());if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!date.startsWith(String(activeYear)+'-')){alert('التاريخ يجب أن يكون صحيحًا وداخل سنة '+activeYear);return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('صيغة التاريخ غير صحيحة');return}
  const type=prompt('نوع المصروف:',e.type||'أخرى');if(type===null)return;
  const note=prompt('البيان:',e.note||'');if(note===null)return;
@@ -1061,6 +1063,7 @@ const f=e.target.files[0];if(!f)return;
 try{
   const d=JSON.parse(await f.text());
   if(!Array.isArray(d.apartments)||d.apartments.length!==21||!Array.isArray(d.charges)||!Array.isArray(d.payments)||!Array.isArray(d.expenses))throw Error();
+  if(d.charges.some(x=>!String(x.month||'').startsWith(String(activeYear)+'-'))||d.payments.some(x=>!String(x.date||'').startsWith(String(activeYear)+'-')||!String(x.month||'').startsWith(String(activeYear)+'-'))||d.expenses.some(x=>!String(x.date||'').startsWith(String(activeYear)+'-')))throw new Error('النسخة الاحتياطية تخص سنة مختلفة. اختر نفس السنة أولاً.');
   if(confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟')){db=d;db.extraDeductions=Array.isArray(db.extraDeductions)?db.extraDeductions:[];if(!db.extraDeductions.length&&Number(db.extraDeduct)>0)db.extraDeductions.push({id:makeId(),amount:Number(db.extraDeduct),note:'خصم سابق قبل تحديث البنود',date:localDate()});db.extraDeduct=db.extraDeductions.reduce((s,x)=>s+(Number(x.amount)||0),0);save();alert('تم استرجاع النسخة الاحتياطية')}
 }catch(err){alert('الملف غير صالح أو ليس نسخة احتياطية من البرنامج')}
 e.target.value='';
