@@ -747,6 +747,8 @@ const groupDefs=[
   {key:'paid',title:'مسدد بالكامل',color:'#dcfce7',text:'#166534'}
 ];
 const countFor=key=>classified.filter(x=>x.group===key).length;
+const monthPaidTotal=classified.reduce((sum,x)=>sum+x.paid,0);
+const monthOutstandingTotal=classified.reduce((sum,x)=>sum+x.rem,0);
 const rows=groupDefs.map(g=>{
   const items=classified.filter(x=>x.group===g.key);
   if(!items.length)return '';
@@ -756,7 +758,9 @@ const rows=groupDefs.map(g=>{
 }).join('');
 document.getElementById('duesBody').innerHTML=rows||'<tr><td colspan="6" class="empty">لا توجد شقق</td></tr>';
 const summary=document.getElementById('duesStatusSummary');
-if(summary)summary.innerHTML=groupDefs.map(g=>`<button type="button" class="dues-summary-chip" onclick="showDuesGroup('${g.key}')" style="border:0;cursor:pointer;background:${g.color};color:${g.text}">${g.title}: <b>${countFor(g.key)}</b> <span aria-hidden="true">⌄</span></button>`).join('');
+if(summary)summary.innerHTML=groupDefs.map(g=>`<button type="button" class="dues-summary-chip" onclick="showDuesGroup('${g.key}')" style="border:0;cursor:pointer;background:${g.color};color:${g.text}">${g.title}: <b>${countFor(g.key)}</b> <span aria-hidden="true">⌄</span></button>`).join('')+
+`<span class="dues-summary-chip" style="background:#dcfce7;color:#166534">إجمالي المبلغ المسدد: <b>${money(monthPaidTotal)} جنيه</b></span>`+
+`<span class="dues-summary-chip" style="background:#fee2e2;color:#991b1b">إجمالي المبلغ غير المسدد: <b>${money(monthOutstandingTotal)} جنيه</b></span>`;
 
 const recent=db.payments.filter(p=>isActiveYearMonth(p.month)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
 document.getElementById('recentPayments').innerHTML=recent.length?recent.map(p=>{
