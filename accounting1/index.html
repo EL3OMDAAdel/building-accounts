@@ -997,7 +997,7 @@ try{
 };
 document.getElementById('receiptPrint').onclick=()=>window.print();
 document.getElementById('receiptClose').onclick=()=>document.getElementById('receiptModal').classList.remove('open');
-function sendAptDebtWhatsApp(id){
+async function sendAptDebtWhatsApp(id){
  const a=db.apartments.find(x=>x.id===id);if(!a)return;
  const charges=db.charges.filter(c=>c.apt===id&&isActiveYearMonth(c.month)).slice().sort((x,y)=>(x.month||'').localeCompare(y.month||''));
  const rows=charges.map(c=>{const due=Number(c.amount)||0,paid=paidFor(id,c.month),remaining=due-paid;return {month:c.month,due,paid,remaining};}).filter(x=>x.remaining>0);
@@ -1022,9 +1022,14 @@ function sendAptDebtWhatsApp(id){
   'نرجو التكرم بسداد المبلغ المستحق، وشكراً لتعاونكم.'
  ];
  const text=lines.join('\n');
- const phone=String(a.phone||'').replace(/[^0-9]/g,'');
- const url=phone?'https://wa.me/'+(phone.startsWith('0')?'20'+phone.slice(1):phone)+'?text='+encodeURIComponent(text):'https://wa.me/?text='+encodeURIComponent(text);
- window.open(url,'_blank','noopener');
+ // مشاركة نص المديونية عبر قائمة المشاركة ليختار المستخدم تطبيق واتساب المناسب.
+ if(navigator.share){
+  try{await navigator.share({title:'مديونية الشقة - حسابات العمارة',text});}
+  catch(err){if(err.name!=='AbortError')alert('تعذر فتح قائمة المشاركة. حاول مرة أخرى.');}
+ }else{
+  const url='https://wa.me/?text='+encodeURIComponent(text);
+  window.open(url,'_blank','noopener');
+ }
 }
 function renderAptPage(id){
 const a=db.apartments.find(x=>x.id===id);if(!a)return;
