@@ -718,7 +718,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function render(){
 const totalDue=db.charges.filter(c=>isActiveYearMonth(c.month)).reduce((s,c)=>s+(Number(c.amount)||0),0);
 const totalPaid=db.payments.filter(p=>isActiveYearMonth(p.month)).reduce((s,p)=>s+(Number(p.amount)||0),0);
-const exp=db.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+const exp=db.expenses.filter(e=>(e.date||'').slice(0,4)===String(activeYear)).reduce((s,e)=>s+(Number(e.amount)||0),0);
 const debt=totalDue-totalPaid;
 const monthInput=document.getElementById('month');
 const m=monthInput.value||monthNow();
